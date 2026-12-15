@@ -21,14 +21,22 @@ android {
         }
     }
 
+    val keystoreFile = file("release.keystore")
+    val ksPassword = System.getenv("CM_KEYSTORE_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
+    val kAlias = System.getenv("CM_KEY_ALIAS") ?: System.getenv("KEY_ALIAS")
+    val kPassword = System.getenv("CM_KEY_PASSWORD") ?: System.getenv("KEY_PASSWORD")
+    val hasReleaseSigning = keystoreFile.exists() &&
+        !ksPassword.isNullOrBlank() &&
+        !kAlias.isNullOrBlank() &&
+        !kPassword.isNullOrBlank()
+
     signingConfigs {
         create("release") {
-            val keystoreFile = file("release.keystore")
-            if (keystoreFile.exists()) {
+            if (hasReleaseSigning) {
                 storeFile = keystoreFile
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")
+                storePassword = ksPassword
+                keyAlias = kAlias
+                keyPassword = kPassword
             }
         }
     }
@@ -37,7 +45,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            if (file("release.keystore").exists()) {
+            if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
             proguardFiles(

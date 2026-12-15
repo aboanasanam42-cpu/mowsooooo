@@ -59,9 +59,9 @@
 | اسم المفتاح | الوصف |
 | --- | --- |
 | `KEYSTORE_BASE64` | ملف التوقيع `.jks` أو `.keystore` محوّل إلى Base64 |
-| `KEYSTORE_PASSWORD` | كلمة مرور ملف Keystore |
-| `KEY_ALIAS` | الاسم المستعار للمفتاح داخل Keystore |
-| `KEY_PASSWORD` | كلمة مرور المفتاح |
+| `CM_KEYSTORE_PASSWORD` | كلمة مرور ملف Keystore |
+| `CM_KEY_ALIAS` | الاسم المستعار للمفتاح داخل Keystore |
+| `CM_KEY_PASSWORD` | كلمة مرور المفتاح |
 
 لتحويل ملف Keystore إلى Base64 محلياً:
 
@@ -136,9 +136,9 @@ jobs:
       - name: Build Debug and Release APKs
         working-directory: ${{ steps.proj.outputs.dir }}
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          CM_KEYSTORE_PASSWORD: ${{ secrets.CM_KEYSTORE_PASSWORD }}
+          CM_KEY_ALIAS: ${{ secrets.CM_KEY_ALIAS }}
+          CM_KEY_PASSWORD: ${{ secrets.CM_KEY_PASSWORD }}
         run: gradle assembleDebug assembleRelease --no-daemon --stacktrace
 
       - name: Clean up decoded keystore
@@ -190,14 +190,22 @@ android {
         versionName = "1.0.0"
     }
 
+    val keystoreFile = file("release.keystore")
+    val ksPassword = System.getenv("CM_KEYSTORE_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
+    val kAlias = System.getenv("CM_KEY_ALIAS") ?: System.getenv("KEY_ALIAS")
+    val kPassword = System.getenv("CM_KEY_PASSWORD") ?: System.getenv("KEY_PASSWORD")
+    val hasReleaseSigning = keystoreFile.exists() &&
+        !ksPassword.isNullOrBlank() &&
+        !kAlias.isNullOrBlank() &&
+        !kPassword.isNullOrBlank()
+
     signingConfigs {
         create("release") {
-            val keystoreFile = file("release.keystore")
-            if (keystoreFile.exists()) {
+            if (hasReleaseSigning) {
                 storeFile = keystoreFile
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")
+                storePassword = ksPassword
+                keyAlias = kAlias
+                keyPassword = kPassword
             }
         }
     }
@@ -206,7 +214,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            if (file("release.keystore").exists()) {
+            if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
             proguardFiles(

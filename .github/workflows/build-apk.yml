@@ -61,9 +61,9 @@ jobs:
       - name: Build Debug and Release APKs
         working-directory: ${{ steps.proj.outputs.dir }}
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          CM_KEYSTORE_PASSWORD: ${{ secrets.CM_KEYSTORE_PASSWORD }}
+          CM_KEY_ALIAS: ${{ secrets.CM_KEY_ALIAS }}
+          CM_KEY_PASSWORD: ${{ secrets.CM_KEY_PASSWORD }}
         run: gradle assembleDebug assembleRelease --no-daemon --stacktrace
 
       - name: Clean up decoded keystore
