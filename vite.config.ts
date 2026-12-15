@@ -80,10 +80,34 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          enabled: false,
           type: 'module',
         },
       }),
+      {
+        name: 'cleanup-dev-sw',
+        apply: 'serve',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const url = req.url?.split('?')[0];
+            if (url === '/dev-sw.js') {
+              res.setHeader('Content-Type', 'application/javascript');
+              res.setHeader('Cache-Control', 'no-store');
+              res.end(
+                "self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',()=>self.registration.unregister().then(()=>self.clients.matchAll()).then(c=>c.forEach(client=>client.navigate(client.url))));"
+              );
+              return;
+            }
+            if (url === '/@vite-plugin-pwa/pwa-entry-point-loaded') {
+              res.setHeader('Content-Type', 'application/javascript');
+              res.setHeader('Cache-Control', 'no-store');
+              res.end('export {};');
+              return;
+            }
+            next();
+          });
+        },
+      },
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
