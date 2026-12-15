@@ -76,19 +76,20 @@ export const AndroidExportModal: React.FC<AndroidExportModalProps> = ({
 
         <div className="overflow-y-auto px-6 py-5 space-y-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
           <p>
-            تم ربط إعدادات التوقيع في{' '}
-            <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs font-mono">
-              android-app/app/build.gradle.kts
-            </code>{' '}
-            وإضافة ملف الأتمتة{' '}
+            تم تجهيز مشروع Android 15 (SDK 35) وملف الأتمتة{' '}
             <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs font-mono">
               .github/workflows/build-apk.yml
             </code>{' '}
-            ليقرأ مفاتيح التوقيع الأربعة تلقائياً من مستودع{' '}
+            بحيث يعمل تلقائياً في مستودع{' '}
             <span className="font-mono text-xs font-semibold" dir="ltr">
               aboanasanam42-cpu/mowsooooo
-            </span>
-            .
+            </span>{' '}
+            سواء أضفت مفاتيح التوقيع في Secrets أو تركت المستودع بدون مفاتيح
+            (حيث ينشئ مفتاح توقيع تلقائياً لتوليد{' '}
+            <span className="font-mono text-xs" dir="ltr">
+              app-release.apk
+            </span>{' '}
+            جاهز للتثبيت).
           </p>
 
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2">

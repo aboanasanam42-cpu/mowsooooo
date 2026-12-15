@@ -47,26 +47,42 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Decode release keystore from GitHub Secrets
+      - name: Prepare release keystore
+        id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          CM_KEYSTORE_PASSWORD: ${{ secrets.CM_KEYSTORE_PASSWORD }}
+          CM_KEY_ALIAS: ${{ secrets.CM_KEY_ALIAS }}
+          CM_KEY_PASSWORD: ${{ secrets.CM_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "${{ steps.proj.outputs.dir }}/app/release.keystore"
-            echo "Release keystore decoded successfully."
+          KS_PATH="${{ steps.proj.outputs.dir }}/app/release.keystore"
+          rm -f "$KS_PATH"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$CM_KEYSTORE_PASSWORD" ] && [ -n "$CM_KEY_ALIAS" ] && [ -n "$CM_KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "$KS_PATH"
+            echo "ks_pass=$CM_KEYSTORE_PASSWORD" >> "$GITHUB_OUTPUT"
+            echo "key_alias=$CM_KEY_ALIAS" >> "$GITHUB_OUTPUT"
+            echo "key_pass=$CM_KEY_PASSWORD" >> "$GITHUB_OUTPUT"
+            echo "Using repository signing secrets."
           else
-            echo "KEYSTORE_BASE64 is empty; building debug and unsigned release APKs."
+            keytool -genkeypair -noprompt -keystore "$KS_PATH" \
+              -storepass "android15build" -alias "medical_key" -keypass "android15build" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Dr. Malik Al-Rumaimeh, O=Medical Encyclopedia, C=YE"
+            echo "ks_pass=android15build" >> "$GITHUB_OUTPUT"
+            echo "key_alias=medical_key" >> "$GITHUB_OUTPUT"
+            echo "key_pass=android15build" >> "$GITHUB_OUTPUT"
+            echo "No repository secrets found; generated CI signing keystore automatically."
           fi
 
       - name: Build Debug and Release APKs
         working-directory: ${{ steps.proj.outputs.dir }}
         env:
-          CM_KEYSTORE_PASSWORD: ${{ secrets.CM_KEYSTORE_PASSWORD }}
-          CM_KEY_ALIAS: ${{ secrets.CM_KEY_ALIAS }}
-          CM_KEY_PASSWORD: ${{ secrets.CM_KEY_PASSWORD }}
+          CM_KEYSTORE_PASSWORD: ${{ steps.keystore.outputs.ks_pass }}
+          CM_KEY_ALIAS: ${{ steps.keystore.outputs.key_alias }}
+          CM_KEY_PASSWORD: ${{ steps.keystore.outputs.key_pass }}
         run: gradle assembleDebug assembleRelease --refresh-dependencies --no-daemon --stacktrace
 
-      - name: Clean up decoded keystore
+      - name: Clean up keystore
         if: always()
         run: rm -f "${{ steps.proj.outputs.dir }}/app/release.keystore"
 
