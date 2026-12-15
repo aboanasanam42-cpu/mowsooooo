@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-keepclassmembers class com.malik.medicalencyclopedia.MedicalEntry { *; }
+-dontwarn kotlinx.serialization.**

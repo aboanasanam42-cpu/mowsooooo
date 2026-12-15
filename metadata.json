@@ -1,0 +1,6 @@
+{
+  "name": "الموسوعة الطبية الشاملة",
+  "description": "موسوعة طبية عربية شاملة تعمل دون إنترنت تغطي الأمراض والأعراض والتشخيص والأدوية والتشريح وطب الفم والأسنان.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
