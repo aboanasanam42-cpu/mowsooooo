@@ -107,11 +107,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK 35
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android 15 SDK platforms and build-tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Accept Android SDK licenses and install Android 15 (SDK 35)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDK_MGR="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$SDK_MGR" ]; then
+            SDK_MGR="$(command -v sdkmanager)"
+          fi
+          yes | "$SDK_MGR" --licenses > /dev/null 2>&1 || true
+          "$SDK_MGR" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -123,10 +127,10 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > "${{ steps.proj.outputs.dir }}/app/release.keystore"
+            echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "${{ steps.proj.outputs.dir }}/app/release.keystore"
             echo "Release keystore decoded successfully."
           else
-            echo "KEYSTORE_BASE64 is empty; building unsigned release + debug APKs."
+            echo "KEYSTORE_BASE64 is empty; building debug and unsigned release APKs."
           fi
 
       - name: Build Debug and Release APKs
@@ -135,7 +139,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleDebug assembleRelease --no-daemon
+        run: gradle assembleDebug assembleRelease --no-daemon --stacktrace
 
       - name: Clean up decoded keystore
         if: always()
@@ -154,13 +158,14 @@ jobs:
           path: ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/debug/*.apk
 
       - name: Publish GitHub Release with APK files
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: الإصدار v1.0.${{ github.run_number }} - الموسوعة الطبية الشاملة (Android 15)
           body: |
             تم بناء وتوقيع ملف APK تلقائياً لنظام Android 15 (SDK 35).
-            المطور: الدكتور مالك الرميمة - رقم هاتف 771134103
+            تصميم وبرمجة الدكتور مالك الرميمة، رقم هاتف 771134103
           files: |
             ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/release/*.apk
             ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/debug/*.apk
