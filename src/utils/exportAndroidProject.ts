@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 
+import readmeMd from '../../README.md?raw';
 import buildApkWorkflow from '../../.github/workflows/build-apk.yml?raw';
 import settingsGradle from '../../android-app/settings.gradle.kts?raw';
 import rootBuildGradle from '../../android-app/build.gradle.kts?raw';
@@ -19,9 +20,22 @@ import mainActivityKt from '../../android-app/app/src/main/java/com/malik/medica
 import medicalRepoKt from '../../android-app/app/src/main/java/com/malik/medicalencyclopedia/MedicalRepository.kt?raw';
 import medicalDbJson from '../../android-app/app/src/main/assets/medical_database.json?raw';
 
+export function downloadReadmeFile(): void {
+  const blob = new Blob([readmeMd], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'README.md';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 export async function downloadAndroid15ProjectZip(): Promise<void> {
   const zip = new JSZip();
 
+  zip.file('README.md', readmeMd);
   zip.file('.github/workflows/build-apk.yml', buildApkWorkflow);
   zip.file('settings.gradle.kts', settingsGradle);
   zip.file('build.gradle.kts', rootBuildGradle);

@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { Check, Copy, Download, Smartphone, X } from 'lucide-react';
-import { downloadAndroid15ProjectZip } from '../utils/exportAndroidProject';
+import { Check, Copy, Download, FileText, Smartphone, X } from 'lucide-react';
+import {
+  downloadAndroid15ProjectZip,
+  downloadReadmeFile,
+} from '../utils/exportAndroidProject';
 
 interface AndroidExportModalProps {
   isOpen: boolean;
@@ -121,20 +124,31 @@ export const AndroidExportModal: React.FC<AndroidExportModalProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
-          <button
-            type="button"
-            onClick={handleDownload}
-            disabled={downloading}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0"
-          >
-            <Download className="w-4 h-4" />
-            <span>
-              {downloading
-                ? 'جاري تجهيز الحزمة...'
-                : 'تحميل حزمة Android 15 + Workflow'}
-            </span>
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={downloading}
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+            >
+              <Download className="w-4 h-4" />
+              <span>
+                {downloading
+                  ? 'جاري تجهيز الحزمة...'
+                  : 'تحميل حزمة Android 15 + Workflow'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={downloadReadmeFile}
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-teal-700/30 bg-teal-50 text-teal-800 hover:bg-teal-100 dark:border-teal-500/30 dark:bg-teal-950/50 dark:text-teal-300 dark:hover:bg-teal-900/50 text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+            >
+              <FileText className="w-4 h-4" />
+              <span>تحميل README.md</span>
+            </button>
+          </div>
 
           <button
             type="button"
